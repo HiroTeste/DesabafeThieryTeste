@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desabafo Anônimo</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        background: #4a90e2;
+        color: white;
+        padding: 20px;
+        text-align: center;
+    }
+    main {
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 0 10px;
+    }
+    .post-form {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .post-form textarea {
+        width: 100%;
+        padding: 10px;
+        resize: none;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+    .post-form select {
+        margin-top: 10px;
+        padding: 5px;
+    }
+    .post-form button {
+        margin-top: 10px;
+        padding: 10px 15px;
+        background: #4a90e2;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .feed {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+    .post {
+        background: white;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .post .meta {
+        font-size: 12px;
+        color: #888;
+        margin-bottom: 5px;
+    }
+    .post .content {
+        font-size: 16px;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Desabafo Anônimo</h1>
+</header>
+
+<main>
+    <div class="post-form">
+        <textarea id="postContent" rows="4" placeholder="Escreva seu desabafo..."></textarea>
+        <select id="postTag">
+            <option value="geral">Geral</option>
+            <option value="tristeza">Tristeza</option>
+            <option value="conquista">Conquista</option>
+            <option value="reflexão">Reflexão</option>
+        </select>
+        <button onclick="createPost()">Publicar</button>
+    </div>
+
+    <div class="feed" id="feed">
+        <!-- Posts aparecerão aqui -->
+    </div>
+</main>
+
+<script>
+function generateNickname() {
+    const adjectives = ["Viajante","Sonhador","Observador","Pensador","Sorridente","Curioso","Quieto"];
+    const colors = ["Azul","Verde","Vermelho","Amarelo","Roxo","Laranja","Cinza"];
+    const number = Math.floor(Math.random() * 100);
+    const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    return `${adj}${color}${number}`;
+}
+
+function getTimeAgo(date) {
+    const now = new Date();
+    const diff = Math.floor((now - date) / 1000);
+    if(diff < 60) return `${diff} segundos atrás`;
+    if(diff < 3600) return `${Math.floor(diff/60)} minutos atrás`;
+    if(diff < 86400) return `${Math.floor(diff/3600)} horas atrás`;
+    return `${Math.floor(diff/86400)} dias atrás`;
+}
+
+function loadPosts() {
+    const posts = JSON.parse(localStorage.getItem('posts') || '[]');
+    const feed = document.getElementById('feed');
+    feed.innerHTML = '';
+    posts.forEach(post => {
+        const postEl = document.createElement('div');
+        postEl.className = 'post';
+        postEl.innerHTML = `
+            <div class="meta">${post.nickname} - ${post.tag} - ${getTimeAgo(new Date(post.date))}</div>
+            <div class="content">${post.content}</div>
+        `;
+        feed.appendChild(postEl);
+    });
+}
+
+function createPost() {
+    const content = document.getElementById('postContent').value.trim();
+    if(!content) return alert('Escreva algo antes de publicar!');
+    const tag = document.getElementById('postTag').value;
+    const nickname = generateNickname();
+    const posts = JSON.parse(localStorage.getItem('posts') || '[]');
+    posts.push({content, tag, nickname, date: new Date()});
+    localStorage.setItem('posts', JSON.stringify(posts));
+    document.getElementById('postContent').value = '';
+    loadPosts();
+}
+
+// Carregar posts ao abrir a página
+loadPosts();
+</script>
+
+</body>
+</html>
